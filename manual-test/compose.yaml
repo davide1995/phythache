@@ -1,0 +1,7 @@
+services:
+  php:
+    image: vanod1/phythache:8.2
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www/html
