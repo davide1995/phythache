@@ -6,7 +6,7 @@ COPY python-cgi.conf /etc/apache2/conf-available/python-cgi.conf
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 
 RUN apt update && apt install -y python3 \
-    && install-php-extensions mysqli exif gd intl \
+    && install-php-extensions mysqli exif gd intl mbstring \
     && a2enmod rewrite headers cgi \
     && a2enconf python-cgi \
     && apt clean \
