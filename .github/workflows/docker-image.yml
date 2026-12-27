@@ -1,0 +1,51 @@
+name: Publish Docker image
+
+on:
+  workflow_dispatch:
+    inputs:
+      php_version:
+        description: PHP version to publish (for example, 8.5)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      PHP_VERSION: ${{ inputs.php_version }}
+    steps:
+      - name: Validate PHP version
+        run: |
+          if [[ ! "$PHP_VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::PHP version must use major.minor format (for example, 8.5)." >&2
+            exit 1
+          fi
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Build the Docker image
+        run: |
+          docker build \
+            --build-arg "PHP_VERSION=$PHP_VERSION" \
+            --tag "${{ secrets.DOCKER_HUB_USERNAME }}/phythache:$PHP_VERSION" \
+            .
+
+      - name: Run image tests
+        run: sh test/run.sh "$PHP_VERSION"
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_PASSWORD }}
+
+      - name: Push Docker image to Docker Hub
+        run: docker push "${{ secrets.DOCKER_HUB_USERNAME }}/phythache:$PHP_VERSION"
+
+      - name: Delete the docker image
+        if: always()
+        run: docker rmi "${{ secrets.DOCKER_HUB_USERNAME }}/phythache:$PHP_VERSION" || true

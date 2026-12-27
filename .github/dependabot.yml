@@ -1,0 +1,10 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    open-pull-requests-limit: 100
+    directory: "/.github/workflows"
+    schedule:
+      interval: "cron"
+      cronjob: "35 19 * * *"
+      timezone: "Europe/Zurich"
+
