@@ -17,7 +17,7 @@ jobs:
     env:
       PHP_VERSION: ${{ inputs.php_version }}
     steps:
-      - name: Validate PHP version
+      - name: Validate PHP versionn
         run: |
           if [[ ! "$PHP_VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
             echo "::error::PHP version must use major.minor format (for example, 8.5)." >&2
